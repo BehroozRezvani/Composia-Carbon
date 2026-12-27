@@ -38,6 +38,7 @@ struct ColorScheme {
 };
 
 enum class ButtonStyle { primary, secondary, tertiary, ghost, danger, dangerTertiary, dangerGhost };
+enum class ToggleStyle { checkBox, toggleSwitch };
 
 // A snapshot of the UI thread's appearance. Renderers retain their own values.
 // Defaults to White or Gray 100. Appearance sets the title bar mode even with a
@@ -52,6 +53,8 @@ public:
     [[nodiscard]] bool animations() const noexcept { return animations_; }
 
     void apply(controls::Button&, ButtonStyle = ButtonStyle::primary) const;
+    void apply(controls::Toggle&, ToggleStyle = ToggleStyle::checkBox) const;
+    void apply(controls::RadioGroup&) const;
 
 private:
     ColorScheme colors_;

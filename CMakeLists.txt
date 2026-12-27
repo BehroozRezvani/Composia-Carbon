@@ -22,6 +22,7 @@ add_library(ComposiaCarbon STATIC
     src/Motion.cpp
     src/Drawing.cpp
     src/Button.cpp
+    src/Choice.cpp
 )
 add_library(Composia::Carbon ALIAS ComposiaCarbon)
 set_target_properties(ComposiaCarbon PROPERTIES EXPORT_NAME Carbon DEBUG_POSTFIX d)
