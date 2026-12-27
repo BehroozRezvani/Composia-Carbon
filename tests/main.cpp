@@ -391,6 +391,13 @@ void progress(Application& app) {
     require(spinner_turns(345) == .5f && spinner_turns(690) == 0, "Loading rotation rate");
     auto bar = std::make_shared<ui::Progress>(L"Copy", 20, 80, 50);
     ElementTree tree(bar);
+    tree.set_viewport({100, 60});
+    Theme{Appearance{}}.apply(*bar, carbon::ProgressStyle::ring);
+    tree.update_layout();
+    require(bar->desired_size().height == 32, "A default ring needs room for the full circle");
+    Theme{Appearance{}}.apply(*bar);
+    tree.update_layout();
+    require(bar->desired_size().height == 8, "A bar kept the ring height");
     tree.set_viewport({100, 12});
     const Theme look{Appearance{.dark = true, .animations = false}};
     const auto ink = look.colors().interactive;
