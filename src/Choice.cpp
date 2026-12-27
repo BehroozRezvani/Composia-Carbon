@@ -44,9 +44,9 @@ void choice(controls::Control& control, const Theme& theme, Choice kind) {
             p.focus({1, y - 12, 24, 24}, 12);
         } else {
             const Rect box{4, y - 8, 16, 16};
-            p.outline(box, 0, p.brush(ink));
+            p.outline(box, 2, p.brush(ink));
             if (s.selected) {
-                p.fill(box, 0, p.brush(ink));
+                p.fill(box, 2, p.brush(ink));
                 const auto tick = p.brush(contrast ? colors.background : colors.textInverse);
                 auto* dc = draw.context().get();
                 dc->DrawLine({7, y}, {10.5f, y + 3.5f}, tick, 2);

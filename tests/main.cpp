@@ -260,6 +260,8 @@ void choices(Application& app) {
     tree.set_background(colors.background);
     theme.apply(*box);
     const auto unchecked = pixels(app, tree, 2, 8, 15, 16);
+    require(pixel(app, tree, 4, 8) != colors.foreground && pixel(app, tree, 10, 8) == colors.foreground,
+            "Checkbox corners should be rounded");
     tree.focus(box.get());
     tree.key({VK_SPACE, true});
     tree.key({VK_SPACE, false});
