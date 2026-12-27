@@ -275,7 +275,12 @@ void choices(Application& app) {
     };
     int changes{};
     auto changed = box->on_change([&](bool) { ++changes; });
+    tree.focus(nullptr);
+    box->set_focus_on_press(false);
     send(Kind::down, on);
+    require(!box->focused() && pixel(app, tree, 24, 1) == colors.focus, "Pressed switch did not draw its focus ring");
+    box->set_focus_on_press(true);
+    tree.focus(box.get());
     send(Kind::move, off);
     require(box->drag_position() == 0 && box->accessibility()->toggle->on && changes == 0 &&
             pixel(app, tree, off, 16) == colors.textOnColor, "Switch drag preview or committed value");

@@ -37,7 +37,7 @@ void choice(controls::Control& control, const Theme& theme, Choice kind) {
                 p.fill(track, 12, p.brush(fill));
             }
             p.fill({7 + 24 * amount, y - 9, 18, 18}, 9, p.brush(thumb));
-            p.focus({1, y - 15, 54, 30}, 15);
+            if (!s.disabled && (s.pressed || s.focused)) { p.focus_border({1, y - 15, 54, 30}, 1, 15); }
         } else if (kind == Choice::radio) {
             p.outline({4, y - 9, 18, 18}, 9, p.brush(ink));
             if (s.selected) { p.fill({9, y - 4, 8, 8}, 4, p.brush(ink)); }
