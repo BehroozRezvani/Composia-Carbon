@@ -47,7 +47,7 @@ void Theme::apply(TextBox& box) const {
         auto frame = motion.frame();
         if (s.disabled) { focus = detail::Transition{0}; }
         const auto amount = focus.to(frame, !s.disabled && s.focused ? 1.f : 0.f, detail::fast01);
-        p.field(detail::bounds(editor), amount);
+        p.field(detail::bounds(editor), amount, editor.options().readOnly);
         if (frame.moving) { motion.request([&editor] { editor.invalidate(); }); }
         if (s.disabled) {
             disabled_text(draw, editor, t.disabled);

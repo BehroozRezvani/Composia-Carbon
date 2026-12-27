@@ -114,12 +114,12 @@ void Paint::focus_border(Rect r, float amount, float radius) const {
     outline(r, radius, brush(contrast ? t.foreground : t.focus, amount), 2);
 }
 
-void Paint::field(Rect r, float focusAmount) const {
-    fill(r, 0, brush(colors.field));
+void Paint::field(Rect r, float focusAmount, bool readOnly) const {
+    if (!readOnly || state.disabled || contrast) { fill(r, 0, brush(colors.field)); }
     if (contrast) {
         outline(r, 0, text());
     } else if (!state.disabled) {
-        fill({r.x, r.y + r.height - 1, r.width, 1}, 0, brush(t.border));
+        fill({r.x, r.y + r.height - 1, r.width, 1}, 0, brush(readOnly ? colors.borderSubtle : t.border));
     }
     if (focusAmount > 0) {
         outline(r, 0, brush(contrast ? t.foreground : t.focus, focusAmount), 2);

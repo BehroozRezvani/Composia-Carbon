@@ -420,6 +420,12 @@ void editing(Application& app) {
     tree.set_background(colors.background);
     require(pixel(app, tree, 150, 65) == colors.field && pixel(app, tree, 100, 0) == colors.field &&
             pixel(app, tree, 100, 71) == colors.borderStrong, "Field fill or baseline");
+    box->set_read_only(true);
+    require(pixel(app, tree, 150, 65) == colors.background && pixel(app, tree, 100, 71) == colors.borderSubtle,
+            "Read-only field still looked editable");
+    box->set_read_only(false);
+    require(pixel(app, tree, 150, 65) == colors.field && pixel(app, tree, 100, 71) == colors.borderStrong,
+            "Editable field did not regain its fill and baseline");
     tree.focus(box.get());
     expect_transition(tree, [&] { return pixel(app, tree, 100, 1); }, colors.field, colors.focus);
     require(pixel(app, tree, 100, 71) == colors.focus, "The focus outline is missing");

@@ -47,7 +47,7 @@ struct Paint {
     void outline(Rect, float radius, Brush, float width = 1) const;
     void focus(Rect, float radius = 0) const;
     void focus_border(Rect, float amount, float radius = 0) const;
-    void field(Rect, float focusAmount) const;
+    void field(Rect, float focusAmount, bool readOnly) const;
 };
 
 inline Rect bounds(const Element& element) {
