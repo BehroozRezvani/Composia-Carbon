@@ -28,6 +28,7 @@ add_library(ComposiaCarbon STATIC
     src/TextBox.cpp
     src/List.cpp
     src/Picker.cpp
+    src/Window.cpp
 )
 add_library(Composia::Carbon ALIAS ComposiaCarbon)
 set_target_properties(ComposiaCarbon PROPERTIES EXPORT_NAME Carbon DEBUG_POSTFIX d)
@@ -44,6 +45,12 @@ if(COMPOSIA_CARBON_TESTS)
     target_link_libraries(carbon-tests PRIVATE Composia::Carbon)
     add_test(NAME carbon COMMAND carbon-tests)
     add_test(NAME carbon-warp COMMAND carbon-tests --warp)
+    option(COMPOSIA_CARBON_DESKTOP_TESTS "Run popup tests on an isolated desktop" OFF)
+    if(COMPOSIA_CARBON_DESKTOP_TESTS)
+        add_test(NAME carbon-popup COMMAND carbon-tests --desktop)
+        add_test(NAME carbon-popup-warp COMMAND carbon-tests --desktop-warp)
+        set_tests_properties(carbon-popup carbon-popup-warp PROPERTIES LABELS desktop RUN_SERIAL TRUE TIMEOUT 30)
+    endif()
 endif()
 
 if(COMPOSIA_CARBON_INSTALL)

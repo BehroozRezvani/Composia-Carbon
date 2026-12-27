@@ -4,3 +4,5 @@
 
 - Add `Composia::Carbon` with White, Gray 10, Gray 90 and Gray 100 palettes,
   text scaling, system contrast colors and reduced motion.
+- Style buttons, checkboxes, switches, radio groups, sliders, splitters, progress
+  indicators, text fields, virtual lists, scrollbars, dropdowns, menus and suggestions.

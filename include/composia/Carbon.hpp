@@ -40,6 +40,7 @@ struct ColorScheme {
 enum class ButtonStyle { primary, secondary, tertiary, ghost, danger, dangerTertiary, dangerGhost };
 enum class ToggleStyle { checkBox, toggleSwitch };
 enum class ProgressStyle { bar, ring };
+enum class TextStyle { body, muted, label, title, headline };
 
 // A snapshot of the UI thread's appearance. Renderers retain their own values.
 // Defaults to White or Gray 100. Appearance sets the title bar mode even with a
@@ -53,6 +54,9 @@ public:
     [[nodiscard]] bool high_contrast() const noexcept { return contrast_; }
     [[nodiscard]] bool animations() const noexcept { return animations_; }
 
+    // Apply variants after styling the window. Style controls added later as you create them.
+    void apply(ElementWindow&) const;
+    void apply_tree(Element&) const;
     void apply(controls::Button&, ButtonStyle = ButtonStyle::primary) const;
     void apply(controls::Toggle&, ToggleStyle = ToggleStyle::checkBox) const;
     void apply(controls::RadioGroup&) const;
@@ -65,6 +69,7 @@ public:
     void apply(controls::Picker&) const;
     void apply(controls::ContextMenu&) const;
     void apply(controls::AutoSuggest&) const;
+    void apply(Text&, TextStyle = TextStyle::body) const;
 
 private:
     ColorScheme colors_;
