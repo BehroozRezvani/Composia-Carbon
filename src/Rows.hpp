@@ -4,6 +4,9 @@
 #include <composia/List.hpp>
 
 namespace composia::carbon::detail {
+
+bool auto_hide_scrollbars() noexcept;
+
 // The controller retains the row renderer across openings.
 struct PopupRows {
     bool fresh{true};
