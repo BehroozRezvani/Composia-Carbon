@@ -26,6 +26,7 @@ add_library(ComposiaCarbon STATIC
     src/Range.cpp
     src/Progress.cpp
     src/TextBox.cpp
+    src/List.cpp
 )
 add_library(Composia::Carbon ALIAS ComposiaCarbon)
 set_target_properties(ComposiaCarbon PROPERTIES EXPORT_NAME Carbon DEBUG_POSTFIX d)
