@@ -599,6 +599,10 @@ void window_theme(Application& app) {
     Theme theme{Appearance{.dark = true, .textScale = 1.25f}};
     theme.apply(window);
     require(button->tokens() == theme.tokens() && title->style().fontSize == 17.5f, "Tree styling");
+    auto child = std::make_shared<ui::Button>(L"Save", [] {});
+    ElementWindow pane(app, L"Pane", 120, 48, child, window.hwnd());
+    theme.apply(pane);
+    require(child->tokens() == theme.tokens(), "The pane's controls did not inherit the window theme");
     theme.apply(*title, carbon::TextStyle::headline);
     require(title->style().fontSize == 40 && title->style().wrap &&
             title->style().foreground == theme.colors().foreground, "Headline or application wrapping");
