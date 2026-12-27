@@ -540,6 +540,11 @@ void popups(Application& app) {
         return *std::max_element(mark.begin(), mark.end()) > 0xaaaaaa;
     };
     require(picker->open() && !checked(0), "Missing dropdown or check mark on uncommitted row");
+    const auto option = picker->popup().viewport_bounds().y + 60;
+    tree.pointer({PointerEvent::Kind::down, {48, option}, PointerEvent::Button::left});
+    require(pixel(app, tree, 116, option) == colors.layerSelected, "Pressed option did not use the selection color");
+    tree.pointer({PointerEvent::Kind::up, {48, option}, PointerEvent::Button::left});
+    tree.pointer_leave();
     picker->close();
     picker->set_selected(0);
     require(picker->open(), "Dropdown did not open");
@@ -647,7 +652,17 @@ void desktop(Application& app) {
     UpdateWindow(window.hwnd());
     for (bool enabled : {true, false}) {
         Theme{Appearance{.animations = enabled}}.apply(*field);
-        require(window.focus_element(*field) && field->open(), "Opening a detached popup");
+        require(window.focus_element(*field), "The field did not take focus");
+        auto& tree = window.elements();
+        if (!enabled) {
+            tree.pointer({PointerEvent::Kind::move, {68, 64}});
+            require(pixel(app, tree, 122, 64) == theme.colors().layerHover, "Closed dropdown lost its hover fill");
+        }
+        require(field->open(), "Opening a detached popup");
+        if (!enabled) {
+            require(field->hovered() && pixel(app, tree, 122, 64) == theme.colors().field,
+                    "Open dropdown retained its hover fill");
+        }
         auto* popup = field->popup_window();
         require(popup && popup->is_open() && field->focused(), "Popup lost keyboard ownership");
         const auto list = field->popup().viewport_bounds();

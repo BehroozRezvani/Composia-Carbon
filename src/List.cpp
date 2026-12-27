@@ -80,7 +80,8 @@ controls::List::RowRenderer rows(const controls::List& list, const Theme& theme,
         } else {
             const auto base = hot ? colors.layerHover : colors.layer;
             const auto chosen = hot ? colors.layerSelectedHover : colors.layerSelected;
-            const auto target = s.pressed && hot ? colors.layerActive : selected && !s.disabled ? chosen : base;
+            const auto pressed = committed && !menu ? colors.layerSelected : colors.layerActive;
+            const auto target = s.pressed && hot ? pressed : selected && !s.disabled ? chosen : base;
             p.fill(r, 0, p.brush(row.background.to(frame, target, duration)));
             if (amount < 1 && i > 0 && !menu) {
                 p.fill({16, 0, size.width - 32, 1}, 0, p.brush(colors.borderSubtle, 1 - amount));

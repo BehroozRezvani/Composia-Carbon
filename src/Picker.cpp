@@ -46,7 +46,7 @@ void Theme::apply(controls::Picker& picker) const {
             p.fill(r, 0, p.brush(s.disabled ? colors.buttonDisabled : inkColor));
             ink = p.brush(s.disabled ? colors.textOnColorDisabled : colors.textOnColor);
         } else {
-            p.fill(r, 0, p.brush(fill.to(f, hot ? colors.layerHover : colors.field, fast01)));
+            p.fill(r, 0, p.brush(fill.to(f, hot && !open ? colors.layerHover : colors.field, fast01)));
             if (!s.disabled) {
                 p.fill({0, r.height - 1, r.width, 1}, 0, p.brush(open ? colors.borderSubtle : colors.borderStrong));
             }
