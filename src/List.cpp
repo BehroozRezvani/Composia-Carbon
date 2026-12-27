@@ -10,6 +10,20 @@
 #include <utility>
 
 namespace composia::carbon {
+namespace {
+// Older 0.4 SDKs can only paint above children through the scrollbar.
+template<class View>
+concept HasOverlay = requires(View& view) { view.set_overlay_renderer({}); };
+
+constexpr bool hasOverlay = HasOverlay<controls::ScrollView>;
+
+template<class View>
+void set_focus_renderer(View& view, controls::Control::Renderer paint) {
+    if constexpr (HasOverlay<View>) { view.set_overlay_renderer(std::move(paint)); }
+    else { view.set_renderer(std::move(paint)); }
+}
+}
+
 namespace detail {
 
 bool auto_hide_scrollbars() noexcept {
@@ -144,7 +158,7 @@ controls::List::RowRenderer rows(const controls::List& list, const Theme& theme,
         row.label.paint(draw, text, t.fontSize, {left, 0, right - left, textHeight}, ink);
         // A single-selection list can receive keyboard focus before it has
         // a current row. Give it a visible cue without changing selection.
-        if (view && view->focus_visible() && !view->current() && view->visible_rows().first == i) {
+        if (!hasOverlay && view && view->focus_visible() && !view->current() && view->visible_rows().first == i) {
             p.focus_border(r, 1);
         } else {
             p.focus(r);
@@ -160,15 +174,19 @@ void Theme::apply(controls::ScrollView& view) const {
         tokens.foreground = colors_.foreground;
     }
     view.set_tokens(tokens);
-    const auto focus = [](const controls::ScrollView& view, const detail::Paint& p) {
-        if (!p.state.focusVisible) { return; }
-        if (const auto* list = dynamic_cast<const controls::List*>(&view); list && list->items().count) { return; }
-        p.focus(detail::bounds(view));
+    const auto focus = [list = dynamic_cast<const controls::List*>(&view)](controls::State state) {
+        return state.focusVisible && (!list || (hasOverlay ? !list->current() : !list->items().count));
     };
-    view.set_renderer([&view, colors = colors_, contrast = contrast_, focus]
-        (ScopedSurfaceDraw& draw, const controls::Control&, controls::State s, const controls::StyleTokens& t) {
-        // Only a visible scrollbar gets a paint pass above the children.
-        if (!view.scrollbar() || view.scroll_limit() <= 0) { focus(view, {draw, t, s, colors, contrast}); }
+    if constexpr (hasOverlay) { view.set_renderer({}); }
+    set_focus_renderer(view, [&view, colors = colors_, contrast = contrast_, focus, outlined = false]
+        (ScopedSurfaceDraw& draw, const controls::Control&, controls::State s, const controls::StyleTokens& t) mutable {
+        const bool show = focus(s);
+        // Moving to a heading can invalidate just one row. Clear the full cue.
+        if (outlined && !show && s.focusVisible) { view.invalidate(); }
+        outlined = show;
+        if (show && (!view.scrollbar() || view.scroll_limit() <= 0)) {
+            detail::Paint{draw, t, s, colors, contrast}.focus(detail::bounds(view));
+        }
     });
     view.set_scrollbar_renderer([&owner = view, colors = colors_, contrast = contrast_, focus,
                                  autoHide = detail::auto_hide_scrollbars(),
@@ -203,7 +221,8 @@ void Theme::apply(controls::ScrollView& view) const {
                                           : layout::Rect{0, b.height - 9, b.width, 9});
             }, frame.moving ? 16 : static_cast<int>(std::ceil(hold)));
         }
-        focus(view, p);
+        // Paint the cue under the thumb so it still shows the scroll position.
+        if (focus(p.state)) { p.focus(detail::bounds(view)); }
         if (alpha <= 0) { return; }
         if (expand > 0) {
             p.fill(resize(bar.track), 0, contrast ? p.brush(t.background) : p.brush(colors.foreground, .04f * alpha * expand));
