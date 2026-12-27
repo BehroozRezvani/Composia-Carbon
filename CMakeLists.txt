@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 project(ComposiaCarbon VERSION 0.1.0 LANGUAGES CXX)
 
+option(COMPOSIA_CARBON_GALLERY "Build the interactive control gallery" ${PROJECT_IS_TOP_LEVEL})
 option(COMPOSIA_CARBON_TESTS "Build renderer tests" ${PROJECT_IS_TOP_LEVEL})
 option(COMPOSIA_CARBON_INSTALL "Install the library and CMake package" ${PROJECT_IS_TOP_LEVEL})
 
@@ -39,12 +40,22 @@ target_include_directories(ComposiaCarbon PUBLIC
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_link_libraries(ComposiaCarbon PUBLIC Composia::Controls PRIVATE dxguid dwmapi)
 
+if(COMPOSIA_CARBON_GALLERY)
+    add_executable(carbon-gallery WIN32 gallery/main.cpp ${COMPOSIA_MANIFEST})
+    target_link_libraries(carbon-gallery PRIVATE Composia::Carbon)
+    target_compile_options(carbon-gallery PRIVATE /W4 /utf-8)
+endif()
+
 if(COMPOSIA_CARBON_TESTS)
     enable_testing()
     add_executable(carbon-tests tests/main.cpp ${COMPOSIA_MANIFEST})
     target_link_libraries(carbon-tests PRIVATE Composia::Carbon)
     add_test(NAME carbon COMMAND carbon-tests)
     add_test(NAME carbon-warp COMMAND carbon-tests --warp)
+    if(TARGET carbon-gallery)
+        add_test(NAME gallery COMMAND carbon-gallery --smoke)
+        add_test(NAME gallery-warp COMMAND carbon-gallery --smoke-warp)
+    endif()
     option(COMPOSIA_CARBON_DESKTOP_TESTS "Run popup tests on an isolated desktop" OFF)
     if(COMPOSIA_CARBON_DESKTOP_TESTS)
         add_test(NAME carbon-popup COMMAND carbon-tests --desktop)
