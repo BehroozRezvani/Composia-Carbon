@@ -73,7 +73,7 @@ int gallery(Application& app, int show, bool smoke) {
     auto brand = std::make_shared<Text>(L"Composia  /  Carbon");
     brand->set_flex_grow(1);
     auto mode = std::make_shared<ui::Dropdown>(L"Theme",
-        ui::Items::strings({L"System", L"White", L"Gray 10", L"Gray 90", L"Gray 100"}), 40);
+        ui::Items::strings({L"System", L"White", L"Gray 10", L"Gray 90", L"Gray 100"}));
     mode->set_selected(0);
     shell->add(mark);
     shell->add(brand);
@@ -136,7 +136,7 @@ int gallery(Application& app, int show, bool smoke) {
     auto name = std::make_shared<TextBox>(TextBox::Options{.name = L"Pool name", .maxLength = 48,
         .placeholder = L"Enter a pool name"});
     auto region = std::make_shared<ui::Dropdown>(L"Location",
-        ui::Items::strings({L"London (eu-gb)", L"Dallas (us-south)", L"Tokyo (jp-tok)"}), 40);
+        ui::Items::strings({L"London (eu-gb)", L"Dallas (us-south)", L"Tokyo (jp-tok)"}));
     auto profile = std::make_shared<ui::RadioGroup>(L"Profile",
         std::vector<std::wstring>{L"Balanced", L"Compute", L"Memory"}, 0, Axis::horizontal);
     for (const auto& choice : profile->children()) { choice->set_flex_grow(1); }
@@ -311,6 +311,8 @@ int gallery(Application& app, int show, bool smoke) {
         if (form->bounds().y <= overview->bounds().y) { return 1; }
         tree.set_viewport({960, 720});
         tree.update_layout();
+        if (!mode->open() || mode->popup().scroll_limit() > 0) { return 1; }
+        mode->close();
         press(create);
         if (pools.size() != 6 || list->selected() != 5 || used != 32) { return 1; }
         name->set_text(L"Build farm");

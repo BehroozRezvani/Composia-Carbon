@@ -587,6 +587,20 @@ void popups(Application& app) {
     button.set_viewport({250, 40});
     button.update_layout();
     require(trigger->desired_size().width > 100, "Menu trigger lost its label width");
+    auto commands = std::make_shared<ui::Menu>(L"Edit",
+        ui::Items::strings({L"Cut", L"Copy", L"Paste", L"Select all", L"Find"}));
+    theme.apply(*commands);
+    auto group = std::make_shared<Element>(ElementLayout{ElementLayout::Kind::stack});
+    group->add(commands);
+    ElementTree host(std::make_shared<ui::PopupHost>(group));
+    host.set_viewport({240, 300});
+    host.update_layout();
+    require(commands->open(), "The command menu did not open");
+    const auto list = commands->popup().viewport_bounds();
+    const auto frame = commands->popup().parent()->viewport_bounds();
+    require(commands->popup().scroll_limit() == 0 && list.height == 160 &&
+            list.y == frame.y + 4 && frame.height == list.height + 8, "Menu row height or vertical padding");
+    commands->close();
     ui::ContextMenu menu(L"Edit", ui::Items::strings({L"Copy"}));
     theme.apply(menu);
     auto editor = std::make_shared<TextBox>(TextBox::Options{.name = L"Filter"});
@@ -647,6 +661,9 @@ void desktop(Application& app) {
     theme.apply(menu);
     require(menu.show(window, {20, 80}) && menu.list().tokens().background == theme.colors().layer,
             "Menu did not inherit the popup surface");
+    const auto bounds = menu.list().viewport_bounds();
+    require(bounds.y == 4 && std::abs(menu.popup_window()->client_bounds().height - bounds.height - 8) <= 1,
+            "The context menu crowded the first or last row");
     menu.close();
 }
 }

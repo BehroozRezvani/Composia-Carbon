@@ -76,7 +76,7 @@ void Theme::apply(controls::Picker& picker) const {
     auto popup = std::make_shared<PopupRows>();
     picker.set_row_renderer(rows(picker.popup(), *this, nullptr, &picker, popup));
     picker.set_popup_presentation({
-        .minimumRowHeight = 40 * t.fontSize / 14,
+        .minimumRowHeight = (menu ? 32 : 40) * t.fontSize / 14,
         .padding = 1,
         .paintHost = [t, colors = colors_, contrast = contrast_, popup, first = true]
             (ScopedSurfaceDraw& draw, layout::Size size) mutable {
@@ -95,13 +95,14 @@ void Theme::apply(controls::Picker& picker) const {
             (void)DwmSetWindowAttribute(window.hwnd(), DWMWA_WINDOW_CORNER_PREFERENCE, &corners, sizeof(corners));
             const COLORREF border = RGB(t.border >> 16, t.border >> 8, t.border);
             (void)DwmSetWindowAttribute(window.hwnd(), DWMWA_BORDER_COLOR, &border, sizeof(border));
-        }
+        },
+        .verticalPadding = menu ? 3.f : 0.f // The frame already reserves one DIP.
     });
 }
 
 void Theme::apply(controls::ContextMenu& menu) const {
     menu.set_tokens(menu_tokens(*this));
-    menu.set_vertical_padding(0);
+    menu.set_vertical_padding(4);
     auto popup = std::make_shared<PopupRows>();
     popup->closed = menu.on_closed([weak = std::weak_ptr{popup}](auto) {
         if (auto state = weak.lock()) { state->fresh = true; }
