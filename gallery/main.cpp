@@ -197,8 +197,10 @@ int gallery(Application& app, int show, bool smoke) {
     auto scaled = scale->on_change(clear);
     auto checked = backups->on_change(clear);
     auto tracked = processors->on_change([&](double value) {
+        const auto whole = std::lround(value);
+        if (value != whole) { processors->set_value(whole); return; }
         clear();
-        cpu->set_text(std::to_wstring(std::lround(value)) + L" vCPU");
+        cpu->set_text(std::to_wstring(whole) + L" vCPU");
     });
     int serial{};
     create = std::make_shared<ui::Button>(L"New pool", [&] {
@@ -316,7 +318,8 @@ int gallery(Application& app, int show, bool smoke) {
         press(create);
         if (pools.size() != 6 || list->selected() != 5 || used != 32) { return 1; }
         name->set_text(L"Build farm");
-        processors->set_value(7);
+        processors->set_value(6.6);
+        if (processors->value() != 7 || cpu->text() != L"7 vCPU") { return 1; }
         press(save);
         if (pools.back().name != L"Build farm" || used != 35) { return 1; }
         processors->set_value(3);
