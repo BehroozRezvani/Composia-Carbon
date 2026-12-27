@@ -39,6 +39,7 @@ struct ColorScheme {
 
 enum class ButtonStyle { primary, secondary, tertiary, ghost, danger, dangerTertiary, dangerGhost };
 enum class ToggleStyle { checkBox, toggleSwitch };
+enum class ProgressStyle { bar, ring };
 
 // A snapshot of the UI thread's appearance. Renderers retain their own values.
 // Defaults to White or Gray 100. Appearance sets the title bar mode even with a
@@ -57,6 +58,7 @@ public:
     void apply(controls::RadioGroup&) const;
     void apply(controls::Slider&) const;
     void apply(controls::Splitter&) const;
+    void apply(controls::Progress&, ProgressStyle = ProgressStyle::bar) const;
 
 private:
     ColorScheme colors_;

@@ -339,6 +339,41 @@ void ranges(Application& app) {
     }
 }
 
+void progress(Application& app) {
+    using namespace carbon::detail;
+    require(pulse_start(0) == -.25f && std::abs(pulse_start(560) - .4f) < .001f &&
+            pulse_start(1120) > 1 && pulse_start(1300) == pulse_start(1120) &&
+            pulse_start(1400) == pulse_start(0), "Indeterminate bar travel or hold");
+    require(spinner_turns(345) == .5f && spinner_turns(690) == 0, "Loading rotation rate");
+    auto bar = std::make_shared<ui::Progress>(L"Copy", 20, 80, 50);
+    ElementTree tree(bar);
+    tree.set_viewport({100, 12});
+    const Theme look{Appearance{.dark = true, .animations = false}};
+    const auto ink = look.colors().interactive;
+    look.apply(*bar);
+    require(pixel(app, tree, 25, 6) == ink && pixel(app, tree, 70, 6) == look.colors().borderSubtle &&
+            pixel(app, tree, 99, 6) == look.colors().borderSubtle, "Progress fill or track");
+    Theme{Appearance{.dark = true}}.apply(*bar);
+    const auto track = [&] { return pixel(app, tree, 75, 6); };
+    require(track() == look.colors().borderSubtle, "Initial progress");
+    bar->set_value(80);
+    expect_transition(tree, track, look.colors().borderSubtle, ink);
+    bar->set_value(50);
+    tree.set_viewport({40, 40});
+    look.apply(*bar, carbon::ProgressStyle::ring);
+    require(pixel(app, tree, 38, 20) == ink && pixel(app, tree, 2, 20) != ink, "Ring range or direction");
+    bar->set_value(std::nullopt);
+    require(pixel(app, tree, 20, 20) == ink, "Stationary busy cue");
+    for (auto style : {carbon::ProgressStyle::bar, carbon::ProgressStyle::ring}) {
+        Theme{Appearance{.dark = true}}.apply(*bar, style);
+        (void)tree.take_dirty_bounds();
+        pixel(app, tree, 20, 2);
+        next_frame(tree);
+    }
+    bar->set_value(20);
+    require(pixel(app, tree, 20, 2) != ink, "Busy motion ran into an empty ring");
+}
+
 }
 
 int main(int argc, char** argv) try {
@@ -349,6 +384,7 @@ int main(int argc, char** argv) try {
     buttons(app);
     choices(app);
     ranges(app);
+    progress(app);
     app.close();
     return 0;
 } catch (const winrt::hresult_error& error) {
