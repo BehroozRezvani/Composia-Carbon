@@ -39,8 +39,8 @@ void Theme::apply(controls::Slider& slider) const {
         const auto track = s.disabled && contrast ? t.disabled : colors.borderSubtle;
         const auto ink = s.disabled ? t.disabled : mix(colors.foreground, t.accent, color);
         const auto filled = contrast && !s.disabled ? t.accent : ink;
-        p.fill(along(vertical, start, center, length - start * 2, 4), 0, p.brush(track));
-        p.fill(along(vertical, vertical ? at : start, center, (vertical ? length - at : at) - start, 4), 0, p.brush(filled));
+        p.fill(along(vertical, start, center, length - start * 2, 2), 0, p.brush(track));
+        p.fill(along(vertical, vertical ? at : start, center, (vertical ? length - at : at) - start, 2), 0, p.brush(filled));
         const float radius = std::min({7 + 3 * amount, inset, center});
         const auto thumb = along(vertical, at - radius, center, radius * 2, radius * 2);
         p.fill(thumb, radius, p.brush(ink));

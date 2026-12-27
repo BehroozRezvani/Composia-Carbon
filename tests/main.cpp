@@ -344,6 +344,11 @@ void ranges(Application& app) {
         const float pos = vertical ? 50.f : 150.f;
         require(sample(pos, 16) == colors.foreground && sample(vertical ? 140.f : 60.f, 20) == colors.foreground,
                 "Thumb or wrong end of slider filled");
+        for (auto x : {60.f, 170.f}) {
+            require(sample(x, 18) == colors.background && sample(x, 19) != colors.background &&
+                    sample(x, 20) != colors.background && sample(x, 21) == colors.background,
+                    "The slider track and fill should be two DIPs thick");
+        }
         require(sample(pos, 12) == colors.background, "Thumb enlarged at rest");
         const layout::Point center = vertical ? layout::Point{20, pos} : layout::Point{pos, 20};
         tree.pointer({PointerEvent::Kind::move, center});
