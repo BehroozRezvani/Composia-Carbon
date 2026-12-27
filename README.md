@@ -104,10 +104,19 @@ Windows high contrast takes priority.
 Use `theme.apply(*save, look::ButtonStyle::tertiary)` for an outlined
 button. The [public header](include/composia/Carbon.hpp) lists the other variants.
 
-Carbon uses the productive motion curves for control transitions. Windows
-can disable animations. The text box uses a uniform inset to fit a 40 DIP
-field. Standalone context menus and suggestions keep Composia’s system
-window corners.
+Carbon follows the Windows animation setting. Hovering anywhere on a
+slider enlarges its thumb. Suggestion rows change immediately.
+
+## Layout notes
+
+- Leave the dropdown row height unset for 40 DIP rows that scale with text.
+  Menus use 32 DIP rows. Increase `maxPopupHeight` for larger menu text.
+- Detached dropdowns have a 4 DIP gap and a 1 DIP frame on each side.
+  Popup lists use Composia’s scrollbar. Context menus and suggestions keep
+  system corners and use the row height supplied by the app.
+- Text fields use a uniform inset to fit a 40 DIP field.
+- When a scroll view has no scrollbar, leave its edges clear so opaque
+  content does not cover the keyboard focus ring.
 
 ## Gallery
 
