@@ -6,6 +6,7 @@
 #include <composia/TextBox.hpp>
 #include <composia/Picker.hpp>
 #include <composia/Progress.hpp>
+#include <composia/Panel.hpp>
 #include <composia/ElementWindow.hpp>
 #include <composia/Text.hpp>
 #include <algorithm>
@@ -239,6 +240,14 @@ void keyboard_focus(Application& app) {
     check(list);
     require(!list->selected(), "Keyboard focus selected a list item");
     check(std::make_shared<ui::List>(L"Empty", ui::Items::strings({}), 40, 40));
+
+    auto view = std::make_shared<ui::ScrollView>(L"Page");
+    auto page = std::make_shared<Panel>([](ScopedSurfaceDraw& draw, layout::Size size) {
+        draw.context()->FillRectangle({0, 0, size.width, size.height}, draw.solid_brush(0x404040));
+    });
+    page->set_preferred_size({180, 100});
+    view->set_content(page);
+    check(view);
 }
 
 void choices(Application& app) {

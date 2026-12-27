@@ -152,12 +152,17 @@ void Theme::apply(controls::ScrollView& view) const {
         tokens.foreground = colors_.foreground;
     }
     view.set_tokens(tokens);
-    view.set_renderer([colors = colors_, contrast = contrast_]
-        (ScopedSurfaceDraw& draw, const controls::Control& c, controls::State s, const controls::StyleTokens& t) {
-        if (const auto* list = dynamic_cast<const controls::List*>(&c); list && list->items().count) { return; }
-        detail::Paint{draw, t, s, colors, contrast}.focus(detail::bounds(c));
+    const auto focus = [](const controls::ScrollView& view, const detail::Paint& p) {
+        if (!p.state.focusVisible) { return; }
+        if (const auto* list = dynamic_cast<const controls::List*>(&view); list && list->items().count) { return; }
+        p.focus(detail::bounds(view));
+    };
+    view.set_renderer([&view, colors = colors_, contrast = contrast_, focus]
+        (ScopedSurfaceDraw& draw, const controls::Control&, controls::State s, const controls::StyleTokens& t) {
+        // Only a visible scrollbar gets a paint pass above the children.
+        if (!view.scrollbar() || view.scroll_limit() <= 0) { focus(view, {draw, t, s, colors, contrast}); }
     });
-    view.set_scrollbar_renderer([&owner = view, colors = colors_, contrast = contrast_,
+    view.set_scrollbar_renderer([&owner = view, colors = colors_, contrast = contrast_, focus,
                                  motion = detail::Motion{animations_ && !contrast_},
                                  width = detail::Transition{}, opacity = detail::Transition{},
                                  offset = std::optional<double>{}, wasActive = false, lastActive = detail::Time{}]
@@ -189,6 +194,7 @@ void Theme::apply(controls::ScrollView& view) const {
                                           : layout::Rect{0, b.height - 9, b.width, 9});
             }, frame.moving ? 16 : static_cast<int>(std::ceil(hold)));
         }
+        focus(view, p);
         if (alpha <= 0) { return; }
         if (expand > 0) {
             p.fill(resize(bar.track), 0, contrast ? p.brush(t.background) : p.brush(colors.foreground, .04f * alpha * expand));
