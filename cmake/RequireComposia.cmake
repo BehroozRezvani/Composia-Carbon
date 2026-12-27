@@ -15,7 +15,7 @@ function(carbon_require_api target header method)
         endif()
     endforeach()
     set(_carbon_error
-        "Composia Carbon needs Composia 0.4 with ${method} (c86c4fb or later). Update your Composia target or installed SDK, or put the Carbon overlay first."
+        "Composia Carbon needs Composia 0.4 with ${method} (tested with 21fb0ca). Update your Composia target or installed SDK, or put the Carbon overlay first."
         PARENT_SCOPE)
 endfunction()
 set(_carbon_error "")
