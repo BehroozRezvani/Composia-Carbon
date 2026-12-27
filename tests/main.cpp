@@ -289,6 +289,56 @@ void choices(Application& app) {
             "Keyboard radio selection");
 }
 
+void ranges(Application& app) {
+    const Theme theme{Appearance{.dark = true, .animations = false}};
+    const auto colors = theme.colors();
+    for (auto axis : {layout::Axis::horizontal, layout::Axis::vertical}) {
+        const bool vertical = axis == layout::Axis::vertical;
+        auto slider = std::make_shared<ui::Slider>(L"Gain", -50, 50, 25, 1, 10, axis);
+        theme.apply(*slider);
+        ElementTree tree(slider);
+        tree.set_background(colors.background);
+        tree.set_viewport(vertical ? layout::Size{40, 200} : layout::Size{200, 40});
+        auto sample = [&](float along, float across) {
+            return pixel(app, tree, vertical ? across : along, vertical ? along : across);
+        };
+        const float pos = vertical ? 50.f : 150.f;
+        require(sample(pos, 16) == colors.foreground && sample(vertical ? 140.f : 60.f, 20) == colors.foreground,
+                "Thumb or wrong end of slider filled");
+        require(sample(pos, 12) == colors.background, "Thumb enlarged at rest");
+        const layout::Point center = vertical ? layout::Point{20, pos} : layout::Point{pos, 20};
+        tree.pointer({PointerEvent::Kind::move, center});
+        require(sample(pos, 12) == colors.foreground && sample(pos, 20) == colors.foreground,
+                "Hover should enlarge the thumb without changing its color");
+        tree.pointer({PointerEvent::Kind::down, center, PointerEvent::Button::left});
+        require(sample(pos, 20) == colors.interactive, "Pressed slider color");
+        tree.pointer({PointerEvent::Kind::up, center, PointerEvent::Button::left});
+        tree.pointer_leave();
+        tree.focus(nullptr);
+        slider->set_value(vertical ? 50 : -50);
+        require(sample(12, 16) == colors.foreground && sample(pos, 16) == colors.background,
+                "Clipped endpoint or stale thumb");
+        slider->set_value(25);
+        slider->set_enabled(false);
+        require(sample(vertical ? 30.f : 170.f, 20) == colors.borderSubtle &&
+                sample(vertical ? 140.f : 60.f, 20) != colors.borderSubtle, "Disabled slider lost its value");
+        slider->set_enabled(true);
+        Theme{Appearance{.dark = true}}.apply(*slider);
+        const auto thumb = [&] { return sample(pos, 20); };
+        require(thumb() == colors.foreground, "Unfocused thumb color");
+        tree.focus(slider.get());
+        expect_transition(tree, thumb, colors.foreground, colors.interactive);
+
+        auto splitter = std::make_shared<ui::Splitter>(L"Divider", 0, 200, 100, axis);
+        theme.apply(*splitter);
+        ElementTree panes(splitter);
+        panes.set_viewport(vertical ? layout::Size{200, 9} : layout::Size{9, 200});
+        const auto idle = pixels(app, panes, 0, 0, 9, 9);
+        panes.pointer({PointerEvent::Kind::move, {4, 4}});
+        require(pixels(app, panes, 0, 0, 9, 9) != idle, "No divider feedback");
+    }
+}
+
 }
 
 int main(int argc, char** argv) try {
@@ -298,6 +348,7 @@ int main(int argc, char** argv) try {
     motion_lifetime();
     buttons(app);
     choices(app);
+    ranges(app);
     app.close();
     return 0;
 } catch (const winrt::hresult_error& error) {
