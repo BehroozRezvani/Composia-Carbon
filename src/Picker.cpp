@@ -74,7 +74,7 @@ void Theme::apply(controls::Picker& picker) const {
     picker.set_popup_tokens(t);
     picker.set_popup_renderer({});
     auto popup = std::make_shared<PopupRows>();
-    picker.set_row_renderer(rows(picker.popup(), *this, nullptr, &picker, popup));
+    set_rows(picker, rows(picker.popup(), *this, nullptr, &picker, popup));
     picker.set_popup_presentation({
         .minimumRowHeight = (menu ? 32 : 40) * t.fontSize / 14,
         .padding = 1,
@@ -107,12 +107,12 @@ void Theme::apply(controls::ContextMenu& menu) const {
     popup->closed = menu.on_closed([weak = std::weak_ptr{popup}](auto) {
         if (auto state = weak.lock()) { state->fresh = true; }
     });
-    menu.set_row_renderer(rows(menu.list(), *this, nullptr, nullptr, popup));
+    set_rows(menu, rows(menu.list(), *this, nullptr, nullptr, popup));
 }
 
 void Theme::apply(controls::AutoSuggest& suggestions) const {
     suggestions.set_tokens(menu_tokens(*this));
     suggestions.set_vertical_padding(0);
-    suggestions.set_row_renderer(rows(suggestions.popup(), *this));
+    set_rows(suggestions, rows(suggestions.popup(), *this));
 }
 } // namespace composia::carbon

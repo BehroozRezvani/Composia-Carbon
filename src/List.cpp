@@ -53,8 +53,8 @@ void chevron(Paint p, float x, float y, float expanded, Brush ink) {
 
 // Each controller owns its list. Keep at most 32 shaped labels, independent
 // of model size. A popup starts with its current selection on every open.
-controls::List::RowRenderer rows(const controls::List& list, const Theme& theme, controls::List* view,
-                                 controls::Picker* picker, std::shared_ptr<PopupRows> popup) {
+RowPainters rows(const controls::List& list, const Theme& theme, controls::List* view,
+                 controls::Picker* picker, std::shared_ptr<PopupRows> popup) {
     // The list can outlive its trigger. Keep the committed value separate from the keyboard preview.
     struct Selection {
         controls::List::Index value;
@@ -73,8 +73,12 @@ controls::List::RowRenderer rows(const controls::List& list, const Theme& theme,
             }
         });
     }
-    return [&list, view, popup, committed, colors = theme.colors(), contrast = theme.high_contrast(),
-            motion = Motion{theme.animations() && (view || popup)}, cache = std::array<Row, 32>{}]
+    auto focus = [colors = theme.colors(), contrast = theme.high_contrast()]
+        (ScopedSurfaceDraw& draw, std::size_t, std::wstring_view, layout::Size size, State s, const StyleTokens& t) {
+        if (s.focusVisible) { Paint{draw, t, s, colors, contrast}.focus({0, 0, size.width, size.height}); }
+    };
+    auto row = [&list, view, popup, committed, colors = theme.colors(), contrast = theme.high_contrast(),
+                motion = Motion{theme.animations() && (view || popup)}, cache = std::array<Row, 32>{}]
         (ScopedSurfaceDraw& draw, std::size_t i, std::wstring_view text, layout::Size size, State s, const StyleTokens& t) mutable {
         const Paint p{draw, t, s, colors, contrast};
         // Suggestions have no opening callback. Their rows change immediately.
@@ -160,10 +164,9 @@ controls::List::RowRenderer rows(const controls::List& list, const Theme& theme,
         // a current row. Give it a visible cue without changing selection.
         if (!hasOverlay && view && view->focus_visible() && !view->current() && view->visible_rows().first == i) {
             p.focus_border(r, 1);
-        } else {
-            p.focus(r);
         }
     };
+    return {std::move(row), std::move(focus)};
 }
 }
 
@@ -235,7 +238,7 @@ void Theme::apply(controls::ScrollView& view) const {
 
 void Theme::apply(controls::List& list) const {
     apply(static_cast<controls::ScrollView&>(list));
-    list.set_row_renderer(detail::rows(list, *this, &list));
+    detail::set_rows(list, detail::rows(list, *this, &list));
     list.set_separator_renderer([colors = colors_, contrast = contrast_]
         (ScopedSurfaceDraw& draw, std::size_t, layout::Size size, const controls::StyleTokens& t) {
         const detail::Paint p{draw, t, {}, colors, contrast};
