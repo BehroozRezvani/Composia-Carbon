@@ -360,6 +360,18 @@ void choices(Application& app) {
             "Keyboard radio selection");
 }
 
+void slider_contrast(Application& app) {
+    const Theme theme{Appearance{.highContrast = true, .colors = {.window = 0xffffff, .windowText = 0x37006e,
+        .highlight = 0x37006e, .highlightText = 0xffffff}}};
+    auto slider = std::make_shared<ui::Slider>(L"Gain", 0, 100, 50);
+    theme.apply(*slider);
+    ElementTree tree(slider);
+    tree.set_viewport({180, 36});
+    tree.focus(slider.get());
+    require(pixel(app, tree, 90, 18) == 0x37006e && pixel(app, tree, 90, 10) > 0xcccccc,
+            "The slider focus ring disappeared against the highlight");
+}
+
 void ranges(Application& app) {
     const Theme theme{Appearance{.dark = true, .animations = false}};
     const auto colors = theme.colors();
@@ -936,6 +948,7 @@ int main(int argc, char** argv) try {
     buttons(app);
     keyboard_focus(app);
     choices(app);
+    slider_contrast(app);
     ranges(app);
     progress(app);
     disabled_rich_text(app);

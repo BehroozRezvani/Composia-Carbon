@@ -47,7 +47,7 @@ void Theme::apply(controls::Slider& slider) const {
         if (contrast) { p.outline(thumb, radius, p.brush(colors.background)); }
         if (ring > 0 && radius > 2) {
             const auto inner = along(vertical, at - radius + 2, center, 2 * radius - 4, 2 * radius - 4);
-            p.outline(inner, radius - 2, p.brush(contrast ? colors.foreground : colors.layer, ring));
+            p.outline(inner, radius - 2, p.brush(contrast ? t.accentForeground : colors.layer, ring));
         }
         if (frame.moving) {
             // The focused track changes color from its origin to the thumb.
