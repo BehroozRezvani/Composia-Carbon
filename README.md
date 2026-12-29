@@ -14,7 +14,7 @@ include(FetchContent)
 
 FetchContent_Declare(ComposiaCarbon
     GIT_REPOSITORY https://github.com/BehroozRezvani/Composia-Carbon.git
-    GIT_TAG v0.1.2)
+    GIT_TAG v0.1.3)
 FetchContent_MakeAvailable(ComposiaCarbon)
 
 target_link_libraries(my_app PRIVATE Composia::Carbon)
@@ -46,7 +46,7 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 include(FetchContent)
 FetchContent_Declare(ComposiaCarbon
     GIT_REPOSITORY https://github.com/BehroozRezvani/Composia-Carbon.git
-    GIT_TAG v0.1.2)
+    GIT_TAG v0.1.3)
 FetchContent_MakeAvailable(ComposiaCarbon)
 
 add_executable(my_app WIN32 main.cpp ${COMPOSIA_MANIFEST})
