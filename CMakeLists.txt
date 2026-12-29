@@ -66,12 +66,20 @@ endif()
 
 if(COMPOSIA_CARBON_INSTALL)
     include(CMakePackageConfigHelpers)
+    include(cmake/SdkHeaders.cmake)
+    _carbon_sdk_headers(_carbon_headers)
+    if(NOT _carbon_headers)
+        message(FATAL_ERROR "Cannot locate Composia headers for the installed package.")
+    endif()
+    configure_file(cmake/ComposiaCarbonConfig.cmake.in ComposiaCarbonConfig.cmake @ONLY)
+
     set(package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/ComposiaCarbon")
     install(TARGETS ComposiaCarbon EXPORT ComposiaCarbonTargets)
     install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
     install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/ComposiaCarbon)
     install(EXPORT ComposiaCarbonTargets NAMESPACE Composia:: DESTINATION ${package_dir})
     write_basic_package_version_file(ComposiaCarbonConfigVersion.cmake COMPATIBILITY SameMinorVersion)
-    install(FILES cmake/RequireComposia.cmake cmake/ComposiaCarbonConfig.cmake
+    install(FILES cmake/RequireComposia.cmake cmake/SdkHeaders.cmake
+        "${CMAKE_CURRENT_BINARY_DIR}/ComposiaCarbonConfig.cmake"
         "${CMAKE_CURRENT_BINARY_DIR}/ComposiaCarbonConfigVersion.cmake" DESTINATION ${package_dir})
 endif()
