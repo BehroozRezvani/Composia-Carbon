@@ -3,6 +3,7 @@
 #include "Rows.hpp"
 #include <composia/Picker.hpp>
 #include <dwmapi.h>
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -22,8 +23,20 @@ StyleTokens menu_tokens(const Theme& theme) {
 void Theme::apply(controls::Picker& picker) const {
     const bool menu = picker.popup().role() == controls::ListRole::menu;
     picker.set_tokens(tokens_);
-    auto label = Label::attach(picker, tokens_.fontSize, 64, 40, DWRITE_TEXT_ALIGNMENT_LEADING,
-                               menu ? 0.f : 112 * tokens_.fontSize / 14);
+    auto label = menu ? Label::attach(picker, tokens_.fontSize, 64, 40)
+                      : std::make_shared<Label>();
+    if (!menu) {
+        // The name is visible only while the selection is empty. Keep the
+        // subscription for exactly as long as this measurement is installed.
+        auto changed = std::make_shared<Connection>(picker.on_selection([&picker](auto) {
+            picker.invalidate_measure();
+        }));
+        picker.set_label_measure([&picker, changed, label, font = tokens_.fontSize](std::wstring_view text) {
+            const float placeholder = picker.selected() ? 0.f : label->measure(text, font).width + 64;
+            return layout::Size{std::max(112 * font / 14, placeholder),
+                                std::max(40.f, std::ceil(font * 20 / 14) + 12)};
+        });
+    }
     picker.set_renderer([&picker, label, menu, colors = colors_, contrast = contrast_,
                          motion = Motion{animations_}, fill = ColorTransition{}, arrow = Transition{}, focus = Transition{}]
         (ScopedSurfaceDraw& draw, const controls::Control& c, State s, const StyleTokens& t) mutable {
