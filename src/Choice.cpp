@@ -30,8 +30,9 @@ void choice(controls::Control& control, const Theme& theme, Choice kind) {
             const auto fill = s.disabled ? colors.buttonDisabled : mix(colors.toggleOff, colors.success, amount);
             auto thumb = s.disabled ? colors.textOnColorDisabled : colors.textOnColor;
             if (contrast) {
-                thumb = s.disabled ? t.background : s.selected ? t.accentForeground : t.foreground;
-                p.fill(track, 12, p.brush(s.disabled ? t.disabled : s.selected ? t.accent : t.background));
+                const bool on = amount > .5f;
+                thumb = s.disabled ? t.background : on ? t.accentForeground : t.foreground;
+                p.fill(track, 12, p.brush(s.disabled ? t.disabled : on ? t.accent : t.background));
                 p.outline(track, 12, p.text());
             } else {
                 p.fill(track, 12, p.brush(fill));
