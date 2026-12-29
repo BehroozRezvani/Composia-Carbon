@@ -14,7 +14,7 @@ include(FetchContent)
 
 FetchContent_Declare(ComposiaCarbon
     GIT_REPOSITORY https://github.com/BehroozRezvani/Composia-Carbon.git
-    GIT_TAG v0.1.1)
+    GIT_TAG v0.1.2)
 FetchContent_MakeAvailable(ComposiaCarbon)
 
 target_link_libraries(my_app PRIVATE Composia::Carbon)
@@ -45,7 +45,7 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 include(FetchContent)
 FetchContent_Declare(ComposiaCarbon
     GIT_REPOSITORY https://github.com/BehroozRezvani/Composia-Carbon.git
-    GIT_TAG v0.1.1)
+    GIT_TAG v0.1.2)
 FetchContent_MakeAvailable(ComposiaCarbon)
 
 add_executable(my_app WIN32 main.cpp ${COMPOSIA_MANIFEST})
@@ -124,8 +124,9 @@ slider enlarges its thumb. Suggestion rows change immediately.
   system corners and use the row height supplied by the app.
 - Text fields use a uniform inset to fit a 40 DIP field.
 - For focus cues above opaque content, use a Composia SDK with
-  `ScrollView::set_overlay_renderer`. With older SDKs, leave the edges
-  clear when no scrollbar is visible.
+  `ScrollView::set_overlay_renderer` and a second renderer in
+  `List::set_row_renderer`. With older SDKs, leave the edges of rows clear
+  and do the same for the viewport when no scrollbar is visible.
 
 Progress rings request at least 32 DIPs. To use a smaller ring, call
 `set_label_measure({})` on the control after applying the theme.
