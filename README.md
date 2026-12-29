@@ -118,11 +118,13 @@ slider enlarges its thumb. Suggestion rows change immediately.
 ## Layout notes
 
 - Leave the dropdown row height unset for 40 DIP rows that scale with text.
-  Menus use 32 DIP rows. Increase `maxPopupHeight` for larger menu text.
+  Context menu rows start at 32 DIPs. Increase `maxHeight` for larger text.
 - Detached dropdowns have a 4 DIP gap and a 1 DIP frame on each side.
   Popup lists use Composia’s scrollbar. Context menus and suggestions keep
-  system corners and use the row height supplied by the app.
+  system corners. Set the suggestion row height to fit the text.
 - Text fields use a uniform inset to fit a 40 DIP field.
+- Context menus measure labels and shortcuts when opened. With an SDK
+  that predates `ContextMenu::set_measure`, size menus in the app.
 - For focus cues above opaque content, use a Composia SDK with
   `ScrollView::set_overlay_renderer` and a second renderer in
   `List::set_row_renderer`. With older SDKs, leave the edges of rows clear

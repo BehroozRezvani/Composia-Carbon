@@ -14,6 +14,8 @@ struct PopupRows {
     Connection closed;
 };
 
+layout::Size measure_menu(const controls::List&, float fontSize);
+
 struct RowPainters {
     controls::List::RowRenderer row, focus;
 };
